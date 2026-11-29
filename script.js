@@ -14,13 +14,89 @@ setInterval(applyAutoThemeByTime, 60000);
 const packGrid = document.getElementById('packGrid');
 const footerNote = document.getElementById('footerNote');
 const versionToggleContainer = document.getElementById('versionToggleContainer');
-const cosplayPackBtn = document.getElementById('cosplayPackBtn');
+const premiumBannerBar = document.getElementById('premiumBannerBar');
+const premiumPackBtn = document.getElementById('premiumPackBtn');
 const defaultPlaceholder = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80";
 
 let currentVersion = 'java';
-let isCosplayPackMode = false;
+let isPremiumPackMode = false;
 let searchQuery = "";
 let userRegion = 'vn';
+
+// Giỏ hàng Pack Premium & mã đơn ngẫu nhiên
+let premiumCart = [];
+let currentOrderCode = "";
+
+// ========================================================
+// TIỆN ÍCH XỬ LÝ GIÁ & ID PACK PREMIUM
+// ========================================================
+function isValidPremiumId(id) {
+  return typeof id === 'string' && id.length === 2;
+}
+
+function parsePrice(val) {
+  if (typeof val === 'number' && !Number.isNaN(val)) return val;
+  if (typeof val === 'string') {
+    const trimmed = val.trim().toLowerCase();
+    if (trimmed.endsWith('k')) {
+      const num = parseFloat(trimmed.replace(/[^\d.]/g, ''));
+      return Number.isNaN(num) ? 0 : Math.round(num * 1000);
+    }
+    const digits = trimmed.replace(/[^\d]/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  }
+  return 0;
+}
+
+function formatPrice(val) {
+  const num = parsePrice(val);
+  return num.toLocaleString('vi-VN') + 'đ';
+}
+
+// Tạo mã đơn bằng cách xáo trộn ngẫu nhiên các ID (mỗi ID đúng 2 ký tự, không bị tách rời)
+function regenerateOrderCode() {
+  if (!premiumCart.length) {
+    currentOrderCode = "";
+    return;
+  }
+  const ids = premiumCart.map(item => item.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  currentOrderCode = ids.join('');
+}
+
+function isPackInCart(pack) {
+  return premiumCart.some(item => item.id === pack.id);
+}
+
+function addPackToCart(pack) {
+  if (!isValidPremiumId(pack.id)) return;
+  if (!isPackInCart(pack)) {
+    premiumCart.push(pack);
+    regenerateOrderCode();
+  }
+  updateCartUI();
+  updateCardCartButtons();
+}
+
+function removePackFromCart(packId) {
+  premiumCart = premiumCart.filter(item => item.id !== packId);
+  regenerateOrderCode();
+  updateCartUI();
+  updateCardCartButtons();
+}
+
+function updateCardCartButtons() {
+  const btns = packGrid.querySelectorAll('.btn-add-order[data-pack-id]');
+  btns.forEach(btn => {
+    const id = btn.getAttribute('data-pack-id');
+    const inCart = premiumCart.some(item => item.id === id);
+    btn.classList.toggle('in-cart', inCart);
+    btn.textContent = inCart ? '✓ Đã thêm vào đơn' : '🛒 Thêm pack vào đơn';
+  });
+}
 
 // ========================================================
 // TIỆN ÍCH TẢI ẢNH THEO NHU CẦU (LAZY + ON-DEMAND CAROUSEL)
@@ -60,11 +136,15 @@ const cardObserver = ('IntersectionObserver' in window)
 // ========================================================
 // BỘ LỌC TÌM KIẾM THEO QUỐC GIA & TỪ KHÓA
 // ========================================================
-function filterPacks(list) {
+function filterPacks(list, isPremium = false) {
   if (!list) return [];
 
   let filtered = list.filter(pack => {
-    if (userRegion === 'other') {
+    // Pack Premium bắt buộc phải có id đúng 2 ký tự; nếu ít hoặc nhiều hơn thì không hiện card
+    if (isPremium && !isValidPremiumId(pack.id)) {
+      return false;
+    }
+    if (!isPremium && userRegion === 'other') {
       return pack.olink && typeof pack.olink === 'string' && pack.olink.trim() !== "";
     }
     return true;
@@ -74,6 +154,7 @@ function filterPacks(list) {
     const q = searchQuery.toLowerCase().trim();
     filtered = filtered.filter(pack => {
       const titleMatch = pack.title && pack.title.toLowerCase().includes(q);
+      const codeMatch = isPremium && pack.code && String(pack.code).toLowerCase().includes(q);
       let keyMatch = false;
       const packKey = pack.key || pack.keys;
       if (packKey) {
@@ -83,7 +164,7 @@ function filterPacks(list) {
           keyMatch = packKey.toLowerCase().includes(q);
         }
       }
-      return titleMatch || keyMatch;
+      return titleMatch || codeMatch || keyMatch;
     });
   }
 
@@ -91,7 +172,7 @@ function filterPacks(list) {
 }
 
 // HÀM HIỂN THỊ DANH SÁCH PACK
-function renderPacks(list) {
+function renderPacks(list, isPremium = false) {
   if (cardObserver) cardObserver.disconnect();
   packGrid.innerHTML = '';
 
@@ -99,13 +180,13 @@ function renderPacks(list) {
     let emptyMsg = 'Chưa có pack nào ở mục này nha!';
     if (searchQuery) {
       emptyMsg = `Không tìm thấy pack nào với từ khóa "<b>${searchQuery}</b>"`;
-    } else if (userRegion === 'other') {
+    } else if (!isPremium && userRegion === 'other') {
       emptyMsg = 'Hiện tại chưa có pack nào khả dụng cho khu vực quốc tế (chưa có olink).';
     }
 
     packGrid.innerHTML = `
       <div class="empty-state">
-        <div style="font-size: 2.2rem; margin-bottom: 8px;">🎭</div>
+        <div style="font-size: 2.2rem; margin-bottom: 8px;">${isPremium ? '👑' : '🎭'}</div>
         <div>${emptyMsg}</div>
       </div>
     `;
@@ -116,7 +197,7 @@ function renderPacks(list) {
 
   list.forEach((pack) => {
     const card = document.createElement('div');
-    card.className = 'pack-card';
+    card.className = isPremium ? 'pack-card premium-card' : 'pack-card';
 
     let currentIndex = 0;
     let intervalId = null;
@@ -140,11 +221,34 @@ function renderPacks(list) {
       <button class="carousel-nav carousel-next" type="button">&#10095;</button>
     ` : '';
 
-    const sourceHtml = pack.source ? `
+    const sourceHtml = (!isPremium && pack.source) ? `
       <div class="card-source" title="${pack.source}">${pack.source}</div>
     ` : '';
 
+    const premiumBadgeHtml = isPremium ? `<div class="premium-crown-badge">👑 PREMIUM</div>` : '';
+
+    const inCart = isPremium && isPackInCart(pack);
+    const premiumFooterHtml = isPremium ? `
+      <div class="premium-card-desc" title="${pack.desc || ''}">${pack.desc || 'Pack thiết kế độc quyền chất lượng cao.'}</div>
+      <div class="premium-buy-section">
+        <div class="premium-code-price-row">
+          <div class="premium-pill-box premium-code-box">
+            <span class="premium-pill-label">CODE</span>
+            <span class="premium-pill-val" title="${pack.code || ''}">${pack.code || '---'}</span>
+          </div>
+          <div class="premium-pill-box premium-price-box">
+            <span class="premium-pill-label">Giá</span>
+            <span class="premium-pill-val">${formatPrice(pack.price)}</span>
+          </div>
+        </div>
+        <button type="button" class="btn-add-order ${inCart ? 'in-cart' : ''}" data-pack-id="${pack.id}">
+          ${inCart ? '✓ Đã thêm vào đơn' : '🛒 Thêm pack vào đơn'}
+        </button>
+      </div>
+    ` : '';
+
     card.innerHTML = `
+      ${premiumBadgeHtml}
       <div class="carousel-container">
         <div class="carousel-track">${slidesHtml}</div>
         ${navHtml}
@@ -153,6 +257,7 @@ function renderPacks(list) {
       <div class="card-footer">
         <span class="card-title" title="${pack.title}">${pack.title}</span>
         ${sourceHtml}
+        ${premiumFooterHtml}
       </div>
     `;
 
@@ -206,8 +311,22 @@ function renderPacks(list) {
       });
     }
 
+    if (isPremium) {
+      const addBtn = card.querySelector('.btn-add-order');
+      const buySection = card.querySelector('.premium-buy-section');
+      buySection.addEventListener('click', (e) => e.stopPropagation());
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isPackInCart(pack)) {
+          removePackFromCart(pack.id);
+        } else {
+          addPackToCart(pack);
+        }
+      });
+    }
+
     card.addEventListener('click', () => {
-      openModal(pack, currentIndex);
+      openModal(pack, currentIndex, isPremium);
     });
 
     if (cardObserver) {
@@ -225,39 +344,193 @@ function renderPacks(list) {
 
 // CẬP NHẬT GIAO DIỆN
 function updateView() {
-  if (isCosplayPackMode) {
+  if (isPremiumPackMode) {
     versionToggleContainer.classList.add('hidden');
-    cosplayPackBtn.classList.add('active');
+    premiumBannerBar.classList.add('active');
+    premiumPackBtn.classList.add('active');
 
-    const list = (typeof cosplayPackList !== 'undefined') ? cosplayPackList : [];
-    renderPacks(filterPacks(list));
-    footerNote.textContent = notes.cosplay || "Các pack cosplay mình sẽ không đăng lên tiktok để thông báo được nên mọi người có thể vào đây để kiểm tra theo thời gian nha.";
+    const list = (typeof premiumPackList !== 'undefined') ? premiumPackList : [];
+    renderPacks(filterPacks(list, true), true);
+    footerNote.textContent = notes.premium || "Chọn pack bạn thích rồi mở giỏ hàng ở góc dưới để lấy mã đơn gửi cho admin nhé 👑";
   } else {
     versionToggleContainer.classList.remove('hidden');
-    cosplayPackBtn.classList.remove('active');
+    premiumBannerBar.classList.remove('active');
+    premiumPackBtn.classList.remove('active');
 
     if (currentVersion === 'java') {
-      renderPacks(filterPacks(javaPackList));
+      renderPacks(filterPacks(javaPackList, false), false);
       footerNote.textContent = notes.java;
     } else {
-      renderPacks(filterPacks(bedrockPackList));
+      renderPacks(filterPacks(bedrockPackList, false), false);
       footerNote.textContent = notes.bedrock;
     }
   }
+  updateCartUI();
 }
 
 function switchVersion(type) {
-  isCosplayPackMode = false;
+  isPremiumPackMode = false;
   currentVersion = type;
   document.getElementById('tabJava').classList.toggle('active', type === 'java');
   document.getElementById('tabBedrock').classList.toggle('active', type === 'bedrock');
   updateView();
 }
 
-function toggleCosplayPackMode() {
-  isCosplayPackMode = !isCosplayPackMode;
+function togglePremiumPackMode() {
+  isPremiumPackMode = !isPremiumPackMode;
   updateView();
+  if (isPremiumPackMode) {
+    openPremiumGuideModal();
+  }
 }
+
+// ========================================================
+// LOGIC BONG BÓNG GIỎ HÀNG & BẢNG ĐƠN MINI PREMIUM
+// ========================================================
+const cartBubbleBtn = document.getElementById('cartBubbleBtn');
+const cartRedDot = document.getElementById('cartRedDot');
+const cartModal = document.getElementById('cartModal');
+const btnCloseCart = document.getElementById('btnCloseCart');
+const cartItemsList = document.getElementById('cartItemsList');
+const cartOrderCodeBox = document.getElementById('cartOrderCodeBox');
+const cartOrderCodeVal = document.getElementById('cartOrderCodeVal');
+const cartCopyHint = document.getElementById('cartCopyHint');
+const cartTotalPriceVal = document.getElementById('cartTotalPriceVal');
+const btnSendOrderAdmin = document.getElementById('btnSendOrderAdmin');
+const btnCartQr = document.getElementById('btnCartQr');
+
+const premiumGuideModal = document.getElementById('premiumGuideModal');
+const btnCloseGuide = document.getElementById('btnCloseGuide');
+const btnStartPremium = document.getElementById('btnStartPremium');
+const openGuideAgainBtn = document.getElementById('openGuideAgainBtn');
+
+const premiumQrModal = document.getElementById('premiumQrModal');
+const premiumQrImage = document.getElementById('premiumQrImage');
+const premiumQrToast = document.getElementById('premiumQrToast');
+const btnClosePremiumQr = document.getElementById('btnClosePremiumQr');
+
+function openPremiumGuideModal() {
+  premiumGuideModal.classList.add('active');
+}
+
+function closePremiumGuideModal() {
+  premiumGuideModal.classList.remove('active');
+}
+
+btnCloseGuide.addEventListener('click', closePremiumGuideModal);
+btnStartPremium.addEventListener('click', closePremiumGuideModal);
+openGuideAgainBtn.addEventListener('click', openPremiumGuideModal);
+premiumGuideModal.addEventListener('click', (e) => {
+  if (e.target === premiumGuideModal) closePremiumGuideModal();
+});
+
+function updateCartUI() {
+  const showBubble = isPremiumPackMode || premiumCart.length > 0;
+  cartBubbleBtn.classList.toggle('visible', showBubble);
+
+  if (premiumCart.length > 0) {
+    cartRedDot.textContent = premiumCart.length;
+    cartRedDot.classList.add('show');
+  } else {
+    cartRedDot.classList.remove('show');
+  }
+
+  // Cập nhật danh sách đơn trong modal mini
+  if (premiumCart.length === 0) {
+    cartItemsList.innerHTML = `
+      <div class="cart-empty-msg">
+        🛒 Chưa có pack nào trong đơn.<br>Hãy nhấn <b>"Thêm pack vào đơn"</b> ở các pack Premium nhé!
+      </div>
+    `;
+    cartOrderCodeVal.textContent = '---';
+    cartTotalPriceVal.textContent = '0đ';
+    btnSendOrderAdmin.classList.add('disabled');
+    btnSendOrderAdmin.href = (typeof premiumConfig !== 'undefined' && premiumConfig.adminLink) ? premiumConfig.adminLink : '#';
+  } else {
+    cartItemsList.innerHTML = premiumCart.map(item => {
+      const thumb = (item.images && item.images[0]) ? item.images[0] : defaultPlaceholder;
+      return `
+        <div class="cart-item-row">
+          <img src="${thumb}" onerror="this.src='${defaultPlaceholder}'" class="cart-item-thumb" alt="${item.title}">
+          <div class="cart-item-info">
+            <span class="cart-item-title" title="${item.title}">${item.title}</span>
+            <span class="cart-item-code">Code: ${item.code || '---'}</span>
+          </div>
+          <span class="cart-item-price">${formatPrice(item.price)}</span>
+          <button type="button" class="cart-item-remove" data-remove-id="${item.id}" title="Xóa khỏi đơn">&times;</button>
+        </div>
+      `;
+    }).join('');
+
+    cartItemsList.querySelectorAll('.cart-item-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        removePackFromCart(btn.getAttribute('data-remove-id'));
+      });
+    });
+
+    const total = premiumCart.reduce((sum, item) => sum + parsePrice(item.price), 0);
+    cartOrderCodeVal.textContent = currentOrderCode || '---';
+    cartTotalPriceVal.textContent = formatPrice(total);
+    btnSendOrderAdmin.classList.remove('disabled');
+    btnSendOrderAdmin.href = (typeof premiumConfig !== 'undefined' && premiumConfig.adminLink)
+      ? premiumConfig.adminLink
+      : 'https://discord.gg/74QMZmvd3q';
+  }
+}
+
+cartBubbleBtn.addEventListener('click', () => {
+  updateCartUI();
+  cartCopyHint.textContent = '📋 Nhấn để sao chép';
+  cartModal.classList.add('active');
+});
+
+function closeCartModal() {
+  cartModal.classList.remove('active');
+}
+
+btnCloseCart.addEventListener('click', closeCartModal);
+cartModal.addEventListener('click', (e) => {
+  if (e.target === cartModal) closeCartModal();
+});
+
+cartOrderCodeBox.addEventListener('click', () => {
+  if (!currentOrderCode) return;
+  navigator.clipboard.writeText(currentOrderCode).then(() => {
+    cartCopyHint.textContent = '✅ Đã sao chép mã!';
+    setTimeout(() => {
+      cartCopyHint.textContent = '📋 Nhấn để sao chép';
+    }, 2000);
+  });
+});
+
+btnSendOrderAdmin.addEventListener('click', () => {
+  if (currentOrderCode && navigator.clipboard) {
+    navigator.clipboard.writeText(currentOrderCode).catch(() => {});
+  }
+});
+
+// Mở QR thanh toán Premium (assets/qrp.png)
+btnCartQr.addEventListener('click', () => {
+  const qrPath = (typeof premiumConfig !== 'undefined' && premiumConfig.qrImage) ? premiumConfig.qrImage : 'assets/qrp.png';
+  if (premiumQrImage.getAttribute('src') !== qrPath) {
+    premiumQrImage.src = qrPath;
+  }
+  premiumQrModal.classList.add('active');
+  premiumQrToast.style.animation = 'none';
+  void premiumQrToast.offsetWidth;
+  premiumQrToast.style.animation = 'toastFade 2.6s forwards';
+});
+
+function closePremiumQrModal() {
+  premiumQrModal.classList.remove('active');
+}
+
+btnClosePremiumQr.addEventListener('click', (e) => {
+  e.stopPropagation();
+  closePremiumQrModal();
+});
+
+premiumQrModal.addEventListener('click', closePremiumQrModal);
 
 updateView();
 
@@ -365,10 +638,14 @@ const modalSource = document.getElementById('modalSource');
 const modalDesc = document.getElementById('modalDesc');
 const modalLinkBtn = document.getElementById('modalLinkBtn');
 const btnCopyLink = document.getElementById('btnCopyLink');
+const modalActionsDefault = document.getElementById('modalActionsDefault');
+const modalActionsPremium = document.getElementById('modalActionsPremium');
+const modalAddToOrderBtn = document.getElementById('modalAddToOrderBtn');
 const modalTiktokWrap = document.getElementById('modalTiktokWrap');
 const modalTiktokDirectLink = document.getElementById('modalTiktokDirectLink');
 
 let currentActiveLink = "";
+let currentModalPack = null;
 let modalCurrentIdx = 0;
 let modalTotalSlides = 0;
 let modalImgs = [];
@@ -454,7 +731,14 @@ modalCarouselContainer.addEventListener('touchend', (e) => {
   }
 }, { passive: true });
 
-function openModal(pack, initialImgIdx = 0) {
+function refreshModalPremiumButton() {
+  if (!currentModalPack) return;
+  const inCart = isPackInCart(currentModalPack);
+  modalAddToOrderBtn.textContent = inCart ? '✓ Đã thêm vào đơn (Nhấn để bỏ)' : '🛒 Thêm pack vào đơn';
+}
+
+function openModal(pack, initialImgIdx = 0, isPremium = false) {
+  currentModalPack = pack;
   const images = pack.images || [];
   modalTotalSlides = images.length;
   modalCurrentIdx = initialImgIdx;
@@ -480,24 +764,42 @@ function openModal(pack, initialImgIdx = 0) {
   updateModalSlide(modalCurrentIdx);
   modalTitle.textContent = pack.title;
 
-  if (pack.source) {
-    modalSource.textContent = pack.source;
+  if (isPremium) {
+    modalSource.textContent = `👑 CODE: ${pack.code || '---'}  •  Giá: ${formatPrice(pack.price)}`;
     modalSource.style.display = 'block';
+    modalActionsDefault.style.display = 'none';
+    modalActionsPremium.style.display = 'flex';
+    refreshModalPremiumButton();
   } else {
-    modalSource.style.display = 'none';
+    modalActionsDefault.style.display = 'flex';
+    modalActionsPremium.style.display = 'none';
+    if (pack.source) {
+      modalSource.textContent = pack.source;
+      modalSource.style.display = 'block';
+    } else {
+      modalSource.style.display = 'none';
+    }
+    const downloadLink = (userRegion === 'other' && pack.olink) ? pack.olink : pack.link;
+    modalLinkBtn.href = downloadLink;
+    currentActiveLink = downloadLink;
   }
 
   modalDesc.textContent = pack.desc || "Không có mô tả chi tiết cho pack này.";
-
-  const downloadLink = (userRegion === 'other' && pack.olink) ? pack.olink : pack.link;
-  modalLinkBtn.href = downloadLink;
-  currentActiveLink = downloadLink;
-
   renderTikTokEmbed(pack.linktt);
 
   btnCopyLink.textContent = "📋 Sao chép Link";
   modal.classList.add('active');
 }
+
+modalAddToOrderBtn.addEventListener('click', () => {
+  if (!currentModalPack) return;
+  if (isPackInCart(currentModalPack)) {
+    removePackFromCart(currentModalPack.id);
+  } else {
+    addPackToCart(currentModalPack);
+  }
+  refreshModalPremiumButton();
+});
 
 function closeModal() {
   modal.classList.remove('active');

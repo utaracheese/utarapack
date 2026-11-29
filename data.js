@@ -1,4 +1,8 @@
 // ========================================================
+// DATA.JS - CẤU HÌNH & DANH SÁCH PACK
+// ========================================================
+
+// ========================================================
 // NỘI DUNG HỘP THƯ
 // ========================================================
 const letterData = {
@@ -17,7 +21,17 @@ Type : mọi người nhập thể loại hent hoặc ani.
 const notes = {
   java: "Tham gia discord để biết được các pack kế nhe",
   bedrock: "Mình không đủ khả năng để làm các gui nhe mọi người, mọi người nếu tải chơi có thể chơi chỉ có sky thui nhe ❤",
-  cosplay: "Các pack cosplay mình sẽ không đăng lên tiktok để thông báo được nên mọi người có thể vào đây để kiểm tra theo thời gian nha ❤"
+  premium: "Chọn pack bạn thích rồi mở giỏ hàng ở góc dưới để lấy mã đơn gửi cho admin nhé 👑"
+};
+
+// ========================================================
+// CẤU HÌNH PACK PREMIUM (LINK ADMIN & QR THANH TOÁN)
+// ========================================================
+const premiumConfig = {
+  // Link kênh liên hệ admin để gửi mã đơn (Discord / Messenger / TikTok...)
+  adminLink: "https://discord.gg/74QMZmvd3q",
+  // Đường dẫn ảnh QR thanh toán dành riêng cho Pack Premium
+  qrImage: "assets/qrp.png"
 };
 
 // ========================================================
@@ -778,29 +792,25 @@ const bedrockPackList = [
 ];
 
 // ========================================================
-// 3. KHO PACK COSPLAY
+// 3. KHO PACK PREMIUM
+// LƯU Ý QUAN TRỌNG:
+// - id: BẮT BUỘC đúng 2 ký tự (VD: "F1", "C2"). Nếu ít hơn hoặc nhiều hơn 2 ký tự, card sẽ tự động bị ẩn!
+// - id không hiển thị trên card, chỉ dùng để ghép ngẫu nhiên tạo thành Mã Đơn khi thanh toán.
+// - code: Mã hiển thị trên card do bạn tự đặt.
+// - price: Giá tiền (số hoặc chuỗi như 30000 hoặc "30.000đ").
 // ========================================================
-const cosplayPackList = [
-  {
-    title: "FireFly Cos 18+",
-    key: "",
-    images: [
-      "assets/cos/firefly.png",
-    ],
-    desc: "fireflycosplay18+: thông tin của coser trong pack nha!",
-    link: "https://drive.google.com/file/d/1-fQ6egvgNadEPqv3UI0YsdO6db88PeO4/view?usp=sharing",
-    olink: "https://shrinkme.click/JKkYqt",
-    linktt: ""
-  },
-  {
-    title: "Cyrene Cos 18+",
-    key: "",
-    images: [
-      "assets/cos/Cyrene.png",
-    ],
-    desc: "Cyrene cosplay18+: thông tin của coser trong pack nha!",
-    link: "https://www.mediafire.com/file/qwryewpj2p1lm1a/%25C2%25A79%25C2%25A7lCosplayCyrene%25C2%25A76%25C2%25A7l18.zip/file",
-    olink: "https://shrinkme.click/r7lRiWu1",
-    linktt: ""
-  },
+const premiumPackList = [
+//  {
+//    id: "F1",
+//    title: "FireFly Premium Edition",
+//    key: "firefly honkai star rail premium",
+//    code: "FF-PRM",
+//    price: 30000,
+//    images: [
+//      "assets",
+//    ],
+//    desc: "Pack FireFly phiên bản Premium chất lượng cao, tối ưu FPS và hiệu ứng độc quyền.",
+//    linktt: ""
+//  },
+
 ];
