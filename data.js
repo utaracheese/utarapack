@@ -35,9 +35,59 @@ const premiumConfig = {
 };
 
 // ========================================================
+// HƯỚNG DẪN TẠO NHIỀU LINK / NHIỀU VERSION CHO MỖI PACK (JAVA & BEDROCK):
+// Bạn có thể giữ kiểu cũ (chỉ dùng link / olink) HOẶC thêm mảng `versions` như mẫu dưới:
+//
+// {
+//   title: "Tên Pack",
+//   key: "từ khóa tìm kiếm",
+//   images: ["assets/anh1.png"],
+//   desc: "Mô tả chung của pack",
+//   linktt: "",
+//   versions: [
+//     {
+//       name: "1.21.4",
+//       link: "https://link4m.net/...",
+//       olink: "https://shrinkme.click/...", // (tuỳ chọn, cho khu vực Other)
+//       info: "Hỗ trợ Optifine & Iris.\nBao gồm full GUI + Sky." // (nếu bỏ trống hoặc xoá dòng này sẽ KHÔNG hiện nút ...)
+//     },
+//     {
+//       name: "1.20.4",
+//       link: "https://link4m.net/...",
+//       olink: ""
+//       // Không có info -> không hiện nút ...
+//     }
+//   ]
+// }
+// ========================================================
+
+// ========================================================
 // 1. DANH SÁCH PACK JAVA CHÍNH
 // ========================================================
 const javaPackList = [
+  {
+    title: "Raiden shogun",
+    key: "genshin anime",
+    images: [
+      "assets/raiden.png",
+    ],
+    desc: "Download pack tại link dưới đây",
+    linktt: "",
+    versions: [
+     {
+       name: "Main",
+       link: "https://link4m.org/WRus9Gi",
+       olink: "",
+       info: "-288,8 MB-"
+     },
+     {
+       name: "Lower-version",
+       link: "https://link4m.org/MfifM",
+       olink: "",
+       info: "-114,2 MB- Bản Nhẹ hơn của pack, tăng hiệu năng - chất lượng không đổi"
+     }
+   ]
+  },
   {
     title: "Nakano Nino 210",
     key: "5 waifu anime",
@@ -812,5 +862,4 @@ const premiumPackList = [
 //    desc: "Pack FireFly phiên bản Premium chất lượng cao, tối ưu FPS và hiệu ứng độc quyền.",
 //    linktt: ""
 //  },
-
 ];

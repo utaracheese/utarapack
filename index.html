@@ -146,6 +146,62 @@
       background: rgba(245, 158, 11, 0.14);
     }
 
+    body.light-theme .version-item-box {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+
+    body.light-theme .version-item-box:hover {
+      border-color: rgba(217, 119, 6, 0.55);
+      background: rgba(255, 251, 235, 0.96);
+    }
+
+    body.light-theme .version-name {
+      color: #1e1b2e;
+    }
+
+    body.light-theme .version-info-btn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(217, 119, 6, 0.35);
+      color: #92400e;
+    }
+
+    body.light-theme .version-info-btn:hover,
+    body.light-theme .version-info-btn.active {
+      background: var(--warm-amber);
+      color: #1c1008;
+      border-color: transparent;
+    }
+
+    body.light-theme .version-info-popover {
+      background: rgba(255, 253, 248, 0.98);
+      border-color: rgba(217, 119, 6, 0.48);
+      color: #1e1b2e;
+      box-shadow: 0 14px 34px rgba(80, 60, 40, 0.22);
+    }
+
+    body.light-theme .version-info-popover-title {
+      color: #b45309;
+      border-bottom-color: rgba(217, 119, 6, 0.22);
+    }
+
+    body.light-theme .version-info-popover-body {
+      color: #334155;
+    }
+
+    body.light-theme .modal-version-row {
+      background: rgba(241, 245, 249, 0.92);
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+
+    body.light-theme .modal-version-name {
+      color: #1e1b2e;
+    }
+
+    body.light-theme .modal-version-info {
+      color: #475569;
+    }
+
     body.light-theme .search-box-dropdown {
       background: rgba(255, 253, 248, 0.97);
       border-color: rgba(217, 119, 6, 0.35);
@@ -792,6 +848,232 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.14),
         0 14px 30px rgba(0, 0, 0, 0.45),
         0 0 22px rgba(245, 158, 11, 0.2);
+    }
+
+    /* ========================================================
+       KHUNG DANH SÁCH VERSION & NÚT TẢI TRONG CARD (JAVA/BEDROCK)
+    ======================================================== */
+    .card-versions-list {
+      margin-top: 6px;
+      padding-top: 6px;
+      padding-right: 4px;
+      border-top: 1px dashed rgba(253, 230, 138, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 122px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(251, 191, 36, 0.45) transparent;
+      cursor: default;
+    }
+
+    .card-versions-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .card-versions-list::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+    }
+    .card-versions-list::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.42);
+      border-radius: 10px;
+    }
+    .card-versions-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.72);
+    }
+
+    .version-item-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 11px;
+      background: rgba(12, 10, 18, 0.58);
+      border: 1px solid rgba(253, 230, 138, 0.18);
+      flex-shrink: 0;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .version-item-box:hover {
+      border-color: rgba(251, 191, 36, 0.48);
+      background: rgba(24, 18, 32, 0.78);
+    }
+
+    .version-item-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .version-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warm-cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .version-info-btn {
+      flex-shrink: 0;
+      height: 20px;
+      min-width: 24px;
+      padding: 0 6px;
+      border-radius: 99px;
+      border: 1px solid rgba(253, 230, 138, 0.34);
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--warm-gold);
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .version-info-btn:hover,
+    .version-info-btn.active {
+      background: linear-gradient(135deg, var(--warm-gold), var(--warm-ember));
+      color: #1c1008;
+      border-color: transparent;
+      transform: scale(1.06);
+    }
+
+    .version-download-btn {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--warm-gold), var(--warm-ember));
+      color: #1c1008;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .version-download-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    /* BẢNG THÔNG TIN NỔI KHI ĐƯA CHUỘT VÀO NÚT ... */
+    .version-info-popover {
+      position: fixed;
+      z-index: 260;
+      width: 260px;
+      max-width: calc(100vw - 24px);
+      background: rgba(22, 16, 28, 0.97);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 18px rgba(245, 158, 11, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px) scale(0.97);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+      pointer-events: auto;
+    }
+
+    .version-info-popover.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .version-info-popover-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--warm-gold);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(253, 230, 138, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .version-info-popover-body {
+      font-size: 0.78rem;
+      line-height: 1.48;
+      color: #f1f5f9;
+      white-space: pre-line;
+      word-break: break-word;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    /* DANH SÁCH VERSION TRONG MODAL CHI TIẾT */
+    .modal-versions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: auto;
+    }
+
+    .modal-versions-list::-webkit-scrollbar { width: 5px; }
+    .modal-versions-list::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.35); border-radius: 10px; }
+
+    .modal-version-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(12, 10, 18, 0.68);
+      border: 1px solid rgba(253, 230, 138, 0.2);
+    }
+
+    .modal-version-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .modal-version-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--warm-cream);
+    }
+
+    .modal-version-info {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+
+    .modal-version-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .modal-version-btns .btn {
+      flex: unset;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 10px;
     }
 
     /* ========================================================
@@ -2269,6 +2551,12 @@
     <div class="footer-note" id="footerNote"></div>
   </div>
 
+  <!-- BẢNG THÔNG TIN VERSION NỔI (HIỆN KHI ĐƯA CHUỘT VÀO NÚT ...) -->
+  <div class="version-info-popover" id="versionInfoPopover" role="tooltip" aria-hidden="true">
+    <div class="version-info-popover-title" id="versionInfoPopoverTitle"></div>
+    <div class="version-info-popover-body" id="versionInfoPopoverBody"></div>
+  </div>
+
   <!-- BONG BÓNG GIỎ HÀNG GÓC MÀN HÌNH -->
   <button type="button" class="cart-floating-bubble" id="cartBubbleBtn" title="Mở giỏ hàng Pack Premium">
     <span>🛒</span>
@@ -2430,6 +2718,7 @@
           <h2 class="modal-title" id="modalTitle"></h2>
           <div class="modal-source" id="modalSource" style="display: none;"></div>
           <div class="modal-desc" id="modalDesc"></div>
+          <div class="modal-versions-list" id="modalVersionsList" style="display: none;"></div>
           <div class="modal-actions" id="modalActionsDefault">
             <a id="modalLinkBtn" href="#" target="_blank" class="btn btn-primary">🔗 Mở liên kết</a>
             <button id="btnCopyLink" class="btn btn-copy">📋 Sao chép Link</button>
