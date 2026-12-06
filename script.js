@@ -68,28 +68,19 @@ function getPackVersionsForRegion(pack) {
 }
 
 // ========================================================
-// BẢNG THÔNG TIN NỔI KHI HOVER / CLICK NÚT ... CỦA VERSION
+// BẢNG THÔNG TIN NỔI (CHỈ HIỆN KHI HOVER VÀO NÚT ...)
 // ========================================================
 const versionInfoPopover = document.getElementById('versionInfoPopover');
 const versionInfoPopoverTitle = document.getElementById('versionInfoPopoverTitle');
 const versionInfoPopoverBody = document.getElementById('versionInfoPopoverBody');
 
 let activePopoverBtn = null;
-let popoverHideTimer = null;
-
-function cancelPopoverHide() {
-  if (popoverHideTimer) {
-    clearTimeout(popoverHideTimer);
-    popoverHideTimer = null;
-  }
-}
 
 function positionVersionInfoPopover(btnEl) {
   const rect = btnEl.getBoundingClientRect();
   const margin = 10;
   const gap = 8;
 
-  // Đo kích thước thực tế khi popover đang mở
   const popRect = versionInfoPopover.getBoundingClientRect();
   const popW = popRect.width || 260;
   const popH = popRect.height || 100;
@@ -108,7 +99,6 @@ function positionVersionInfoPopover(btnEl) {
 
 function showVersionInfoPopover(btnEl, versionName, versionInfo) {
   if (!versionInfoPopover || !btnEl || !versionInfo) return;
-  cancelPopoverHide();
 
   if (activePopoverBtn && activePopoverBtn !== btnEl) {
     activePopoverBtn.classList.remove('active');
@@ -124,44 +114,18 @@ function showVersionInfoPopover(btnEl, versionName, versionInfo) {
   positionVersionInfoPopover(btnEl);
 }
 
-function hideVersionInfoPopover(immediate = false) {
-  cancelPopoverHide();
-  const doHide = () => {
-    if (versionInfoPopover) {
-      versionInfoPopover.classList.remove('show');
-      versionInfoPopover.setAttribute('aria-hidden', 'true');
-    }
-    if (activePopoverBtn) {
-      activePopoverBtn.classList.remove('active');
-      activePopoverBtn = null;
-    }
-  };
-
-  if (immediate) {
-    doHide();
-  } else {
-    popoverHideTimer = setTimeout(doHide, 130);
+function hideVersionInfoPopover() {
+  if (versionInfoPopover) {
+    versionInfoPopover.classList.remove('show');
+    versionInfoPopover.setAttribute('aria-hidden', 'true');
+  }
+  if (activePopoverBtn) {
+    activePopoverBtn.classList.remove('active');
+    activePopoverBtn = null;
   }
 }
 
-if (versionInfoPopover) {
-  versionInfoPopover.addEventListener('mouseenter', cancelPopoverHide);
-  versionInfoPopover.addEventListener('mouseleave', () => hideVersionInfoPopover(false));
-  versionInfoPopover.addEventListener('click', (e) => e.stopPropagation());
-}
-
-packGrid.addEventListener('scroll', () => hideVersionInfoPopover(true), { passive: true });
-window.addEventListener('resize', () => hideVersionInfoPopover(true), { passive: true });
-document.addEventListener('click', (e) => {
-  if (
-    activePopoverBtn &&
-    !activePopoverBtn.contains(e.target) &&
-    versionInfoPopover &&
-    !versionInfoPopover.contains(e.target)
-  ) {
-    hideVersionInfoPopover(true);
-  }
-});
+window.addEventListener('resize', hideVersionInfoPopover, { passive: true });
 
 // ========================================================
 // TIỆN ÍCH XỬ LÝ GIÁ & ID PACK PREMIUM
@@ -313,7 +277,7 @@ function filterPacks(list, isPremium = false) {
 
 // HÀM HIỂN THỊ DANH SÁCH PACK
 function renderPacks(list, isPremium = false) {
-  hideVersionInfoPopover(true);
+  hideVersionInfoPopover();
   if (cardObserver) cardObserver.disconnect();
   packGrid.innerHTML = '';
 
@@ -368,27 +332,6 @@ function renderPacks(list, isPremium = false) {
 
     const premiumBadgeHtml = isPremium ? `<div class="premium-crown-badge">👑 PREMIUM</div>` : '';
 
-    const versions = !isPremium ? getPackVersionsForRegion(pack) : [];
-    const versionsHtml = (!isPremium && versions.length > 0) ? `
-      <div class="card-versions-list">
-        ${versions.map((ver, vIdx) => {
-          const hasInfo = ver.info !== '';
-          const infoBtnHtml = hasInfo
-            ? `<button type="button" class="version-info-btn" data-ver-idx="${vIdx}" aria-label="Xem thông tin ${escapeHtml(ver.name)}">...</button>`
-            : '';
-          return `
-            <div class="version-item-box">
-              <div class="version-item-left">
-                <span class="version-name" title="${escapeHtml(ver.name)}">${escapeHtml(ver.name)}</span>
-                ${infoBtnHtml}
-              </div>
-              <a href="${escapeHtml(ver.link)}" target="_blank" rel="noopener noreferrer" class="version-download-btn">⬇ Tải</a>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    ` : '';
-
     const inCart = isPremium && isPackInCart(pack);
     const premiumFooterHtml = isPremium ? `
       <div class="premium-card-desc" title="${escapeHtml(pack.desc || '')}">${escapeHtml(pack.desc || 'Pack thiết kế độc quyền chất lượng cao.')}</div>
@@ -419,7 +362,6 @@ function renderPacks(list, isPremium = false) {
       <div class="card-footer">
         <span class="card-title" title="${escapeHtml(pack.title)}">${escapeHtml(pack.title)}</span>
         ${sourceHtml}
-        ${versionsHtml}
         ${premiumFooterHtml}
       </div>
     `;
@@ -472,38 +414,6 @@ function renderPacks(list, isPremium = false) {
           intervalId = null;
         }
       });
-    }
-
-    if (!isPremium) {
-      const versionsListEl = card.querySelector('.card-versions-list');
-      if (versionsListEl) {
-        // Ngăn bấm vào khung tải / thanh kéo làm mở nhầm modal chi tiết
-        versionsListEl.addEventListener('click', (e) => e.stopPropagation());
-        versionsListEl.addEventListener('scroll', () => hideVersionInfoPopover(true), { passive: true });
-
-        versionsListEl.querySelectorAll('.version-info-btn').forEach((infoBtn) => {
-          const vIdx = parseInt(infoBtn.getAttribute('data-ver-idx'), 10);
-          const verData = versions[vIdx];
-          if (!verData || !verData.info) return;
-
-          infoBtn.addEventListener('mouseenter', () => {
-            showVersionInfoPopover(infoBtn, verData.name, verData.info);
-          });
-
-          infoBtn.addEventListener('mouseleave', () => {
-            hideVersionInfoPopover(false);
-          });
-
-          infoBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (activePopoverBtn === infoBtn && versionInfoPopover.classList.contains('show')) {
-              hideVersionInfoPopover(true);
-            } else {
-              showVersionInfoPopover(infoBtn, verData.name, verData.info);
-            }
-          });
-        });
-      }
     }
 
     if (isPremium) {
@@ -818,10 +728,9 @@ document.addEventListener('click', (e) => {
 });
 
 // ========================================================
-// LOGIC MODAL CHI TIẾT PACK + NHÚNG BÀI ĐĂNG TIKTOK BÊN PHẢI
+// LOGIC MODAL CHI TIẾT PACK
 // ========================================================
 const modal = document.getElementById('detailModal');
-const detailModalContent = document.getElementById('detailModalContent');
 const btnClose = document.getElementById('btnClose');
 const modalCarouselContainer = document.getElementById('modalCarouselContainer');
 const modalTrack = document.getElementById('modalCarouselTrack');
@@ -837,54 +746,12 @@ const modalVersionsList = document.getElementById('modalVersionsList');
 const modalActionsDefault = document.getElementById('modalActionsDefault');
 const modalActionsPremium = document.getElementById('modalActionsPremium');
 const modalAddToOrderBtn = document.getElementById('modalAddToOrderBtn');
-const modalTiktokWrap = document.getElementById('modalTiktokWrap');
-const modalTiktokDirectLink = document.getElementById('modalTiktokDirectLink');
 
 let currentActiveLink = "";
 let currentModalPack = null;
 let modalCurrentIdx = 0;
 let modalTotalSlides = 0;
 let modalImgs = [];
-
-function extractTikTokVideoId(url) {
-  if (!url || typeof url !== 'string') return null;
-  const match = url.trim().match(/\/(?:video|photo)\/(\d+)/i);
-  return match ? match[1] : null;
-}
-
-function renderTikTokEmbed(linktt) {
-  const cleanUrl = (linktt || '').trim();
-  if (!cleanUrl) {
-    detailModalContent.classList.remove('has-tiktok');
-    modalTiktokWrap.innerHTML = '';
-    return;
-  }
-
-  detailModalContent.classList.add('has-tiktok');
-  modalTiktokDirectLink.href = cleanUrl;
-
-  const videoId = extractTikTokVideoId(cleanUrl);
-  if (videoId) {
-    modalTiktokWrap.innerHTML = `
-      <iframe
-        src="https://www.tiktok.com/embed/v2/${videoId}"
-        allowfullscreen
-        scrolling="no"
-        allow="encrypted-media;"
-        loading="lazy"
-        title="TikTok Post">
-      </iframe>
-    `;
-  } else {
-    modalTiktokWrap.innerHTML = `
-      <div class="tiktok-fallback-box">
-        <div style="font-size: 2rem;">🎵</div>
-        <div>Link này không phải link bài viết đầy đủ (<code>/video/...</code>), nên không thể tự nhúng trực tiếp.</div>
-        <a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex: unset; padding: 9px 16px;">Mở bài đăng TikTok</a>
-      </div>
-    `;
-  }
-}
 
 function updateModalSlide(idx) {
   if (modalTotalSlides === 0) return;
@@ -931,6 +798,8 @@ modalCarouselContainer.addEventListener('touchend', (e) => {
   }
 }, { passive: true });
 
+modalVersionsList.addEventListener('scroll', hideVersionInfoPopover, { passive: true });
+
 function refreshModalPremiumButton() {
   if (!currentModalPack) return;
   const inCart = isPackInCart(currentModalPack);
@@ -938,7 +807,7 @@ function refreshModalPremiumButton() {
 }
 
 function openModal(pack, initialImgIdx = 0, isPremium = false) {
-  hideVersionInfoPopover(true);
+  hideVersionInfoPopover();
   currentModalPack = pack;
   const images = pack.images || [];
   modalTotalSlides = images.length;
@@ -983,21 +852,43 @@ function openModal(pack, initialImgIdx = 0, isPremium = false) {
     }
 
     const versions = getPackVersionsForRegion(pack);
-    if (versions.length > 1) {
+    const useVersionList = versions.length > 1 || (Array.isArray(pack.versions) && versions.length > 0);
+
+    if (useVersionList) {
       modalActionsDefault.style.display = 'none';
       modalVersionsList.style.display = 'flex';
-      modalVersionsList.innerHTML = versions.map((ver, idx) => `
-        <div class="modal-version-row">
-          <div class="modal-version-meta">
-            <span class="modal-version-name">${escapeHtml(ver.name)}</span>
-            ${ver.info ? `<span class="modal-version-info">${escapeHtml(ver.info)}</span>` : ''}
+      modalVersionsList.innerHTML = versions.map((ver, idx) => {
+        const hasInfo = ver.info !== '';
+        const infoBtnHtml = hasInfo
+          ? `<button type="button" class="version-info-btn" data-ver-idx="${idx}" aria-label="Xem thông tin ${escapeHtml(ver.name)}">...</button>`
+          : '';
+        return `
+          <div class="modal-version-row">
+            <div class="modal-version-meta">
+              <span class="modal-version-name" title="${escapeHtml(ver.name)}">${escapeHtml(ver.name)}</span>
+              ${infoBtnHtml}
+            </div>
+            <div class="modal-version-btns">
+              <a href="${escapeHtml(ver.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">🔗 Mở</a>
+              <button type="button" class="btn btn-copy modal-ver-copy-btn" data-ver-idx="${idx}">📋 Copy</button>
+            </div>
           </div>
-          <div class="modal-version-btns">
-            <a href="${escapeHtml(ver.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">🔗 Mở</a>
-            <button type="button" class="btn btn-copy modal-ver-copy-btn" data-ver-idx="${idx}">📋 Copy</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      modalVersionsList.querySelectorAll('.version-info-btn').forEach(infoBtn => {
+        const idx = parseInt(infoBtn.getAttribute('data-ver-idx'), 10);
+        const targetVer = versions[idx];
+        if (!targetVer || !targetVer.info) return;
+
+        infoBtn.addEventListener('mouseenter', () => {
+          showVersionInfoPopover(infoBtn, targetVer.name, targetVer.info);
+        });
+
+        infoBtn.addEventListener('mouseleave', () => {
+          hideVersionInfoPopover();
+        });
+      });
 
       modalVersionsList.querySelectorAll('.modal-ver-copy-btn').forEach(copyBtn => {
         copyBtn.addEventListener('click', () => {
@@ -1024,8 +915,6 @@ function openModal(pack, initialImgIdx = 0, isPremium = false) {
   }
 
   modalDesc.textContent = pack.desc || "Không có mô tả chi tiết cho pack này.";
-  renderTikTokEmbed(pack.linktt);
-
   btnCopyLink.textContent = "📋 Sao chép Link";
   modal.classList.add('active');
 }
@@ -1041,9 +930,8 @@ modalAddToOrderBtn.addEventListener('click', () => {
 });
 
 function closeModal() {
+  hideVersionInfoPopover();
   modal.classList.remove('active');
-  modalTiktokWrap.innerHTML = '';
-  detailModalContent.classList.remove('has-tiktok');
 }
 
 btnClose.addEventListener('click', closeModal);

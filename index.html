@@ -146,20 +146,6 @@
       background: rgba(245, 158, 11, 0.14);
     }
 
-    body.light-theme .version-item-box {
-      background: rgba(255, 255, 255, 0.82);
-      border-color: rgba(217, 119, 6, 0.28);
-    }
-
-    body.light-theme .version-item-box:hover {
-      border-color: rgba(217, 119, 6, 0.55);
-      background: rgba(255, 251, 235, 0.96);
-    }
-
-    body.light-theme .version-name {
-      color: #1e1b2e;
-    }
-
     body.light-theme .version-info-btn {
       background: rgba(245, 158, 11, 0.14);
       border-color: rgba(217, 119, 6, 0.35);
@@ -196,10 +182,6 @@
 
     body.light-theme .modal-version-name {
       color: #1e1b2e;
-    }
-
-    body.light-theme .modal-version-info {
-      color: #475569;
     }
 
     body.light-theme .search-box-dropdown {
@@ -272,20 +254,6 @@
     body.light-theme .footer-note {
       color: #475569;
       text-shadow: none;
-    }
-
-    body.light-theme .modal-tiktok-col {
-      background: rgba(241, 245, 249, 0.9);
-      border-color: rgba(217, 119, 6, 0.25);
-    }
-
-    body.light-theme .tiktok-col-footer {
-      background: rgba(255, 255, 255, 0.92);
-      border-top-color: rgba(203, 213, 225, 0.8);
-    }
-
-    body.light-theme .tiktok-col-footer a {
-      color: #b45309;
     }
 
     body.light-theme .guide-step-item {
@@ -851,74 +819,8 @@
     }
 
     /* ========================================================
-       KHUNG DANH SÁCH VERSION & NÚT TẢI TRONG CARD (JAVA/BEDROCK)
+       NÚT ... & POPOVER THÔNG TIN PHIÊN BẢN TRONG MODAL
     ======================================================== */
-    .card-versions-list {
-      margin-top: 6px;
-      padding-top: 6px;
-      padding-right: 4px;
-      border-top: 1px dashed rgba(253, 230, 138, 0.18);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 122px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(251, 191, 36, 0.45) transparent;
-      cursor: default;
-    }
-
-    .card-versions-list::-webkit-scrollbar {
-      width: 5px;
-    }
-    .card-versions-list::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 10px;
-    }
-    .card-versions-list::-webkit-scrollbar-thumb {
-      background: rgba(251, 191, 36, 0.42);
-      border-radius: 10px;
-    }
-    .card-versions-list::-webkit-scrollbar-thumb:hover {
-      background: rgba(251, 191, 36, 0.72);
-    }
-
-    .version-item-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 8px;
-      border-radius: 11px;
-      background: rgba(12, 10, 18, 0.58);
-      border: 1px solid rgba(253, 230, 138, 0.18);
-      flex-shrink: 0;
-      transition: border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .version-item-box:hover {
-      border-color: rgba(251, 191, 36, 0.48);
-      background: rgba(24, 18, 32, 0.78);
-    }
-
-    .version-item-left {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .version-name {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--warm-cream);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .version-info-btn {
       flex-shrink: 0;
       height: 20px;
@@ -947,29 +849,7 @@
       transform: scale(1.06);
     }
 
-    .version-download-btn {
-      flex-shrink: 0;
-      padding: 5px 11px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--warm-gold), var(--warm-ember));
-      color: #1c1008;
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
-      transition: transform 0.15s ease, filter 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .version-download-btn:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.08);
-    }
-
-    /* BẢNG THÔNG TIN NỔI KHI ĐƯA CHUỘT VÀO NÚT ... */
+    /* BẢNG THÔNG TIN NỔI (CHỈ TÁC DỤNG TRÊN NÚT ..., ĐƯA CHUỘT VÀO Ô NÀY VẪN ẨN) */
     .version-info-popover {
       position: fixed;
       z-index: 260;
@@ -986,7 +866,7 @@
       visibility: hidden;
       transform: translateY(4px) scale(0.97);
       transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
-      pointer-events: auto;
+      pointer-events: none;
     }
 
     .version-info-popover.show {
@@ -1013,8 +893,6 @@
       color: #f1f5f9;
       white-space: pre-line;
       word-break: break-word;
-      max-height: 180px;
-      overflow-y: auto;
     }
 
     /* DANH SÁCH VERSION TRONG MODAL CHI TIẾT */
@@ -1046,21 +924,17 @@
       min-width: 0;
       flex: 1;
       display: flex;
-      flex-direction: column;
-      gap: 2px;
+      align-items: center;
+      gap: 6px;
     }
 
     .modal-version-name {
       font-size: 0.86rem;
       font-weight: 700;
       color: var(--warm-cream);
-    }
-
-    .modal-version-info {
-      font-size: 0.74rem;
-      color: #cbd5e1;
-      line-height: 1.35;
-      white-space: pre-line;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .modal-version-btns {
@@ -1483,83 +1357,9 @@
       color: var(--warm-ivory);
     }
 
-    .modal-content.has-tiktok {
-      max-width: 920px;
-      padding-top: 46px;
-    }
-
-    .modal-layout {
-      display: flex;
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    .modal-left-col {
-      flex: 1;
-      min-width: 0;
+    .modal-body-col {
       display: flex;
       flex-direction: column;
-    }
-
-    .modal-tiktok-col {
-      width: 340px;
-      flex-shrink: 0;
-      display: none;
-      flex-direction: column;
-      border-radius: 16px;
-      overflow: hidden;
-      background: rgba(10, 10, 18, 0.55);
-      border: 1px solid rgba(251, 191, 36, 0.22);
-    }
-
-    .modal-content.has-tiktok .modal-tiktok-col {
-      display: flex;
-    }
-
-    .tiktok-embed-frame-wrap {
-      flex: 1;
-      min-height: 460px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .tiktok-embed-frame-wrap iframe {
-      width: 100%;
-      height: 100%;
-      min-height: 460px;
-      border: none;
-      display: block;
-    }
-
-    .tiktok-fallback-box {
-      padding: 24px 16px;
-      text-align: center;
-      font-size: 0.86rem;
-      line-height: 1.5;
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .tiktok-col-footer {
-      padding: 8px 12px;
-      background: rgba(12, 10, 18, 0.72);
-      border-top: 1px solid rgba(253, 230, 138, 0.14);
-      text-align: center;
-      font-size: 0.78rem;
-    }
-
-    .tiktok-col-footer a {
-      color: var(--warm-gold);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .tiktok-col-footer a:hover {
-      text-decoration: underline;
     }
 
     .modal-overlay.active .modal-content { transform: scale(1); }
@@ -2446,11 +2246,6 @@
       .carousel-container { height: 180px; }
       .search-box-dropdown { left: 0; right: 0; width: 100%; max-width: 100%; }
       .modal-content { padding: 16px; border-radius: 18px; }
-      .modal-content.has-tiktok { max-width: 100%; padding-top: 44px; }
-      .modal-layout { flex-direction: column; gap: 14px; }
-      .modal-tiktok-col { width: 100%; }
-      .tiktok-embed-frame-wrap,
-      .tiktok-embed-frame-wrap iframe { min-height: 400px; }
       .modal-carousel { height: 200px; }
       #skyUiPanel { top: 60px; }
 
@@ -2551,7 +2346,7 @@
     <div class="footer-note" id="footerNote"></div>
   </div>
 
-  <!-- BẢNG THÔNG TIN VERSION NỔI (HIỆN KHI ĐƯA CHUỘT VÀO NÚT ...) -->
+  <!-- BẢNG THÔNG TIN VERSION NỔI (CHỈ HIỆN KHI ĐƯA CHUỘT VÀO NÚT ...) -->
   <div class="version-info-popover" id="versionInfoPopover" role="tooltip" aria-hidden="true">
     <div class="version-info-popover-title" id="versionInfoPopoverTitle"></div>
     <div class="version-info-popover-body" id="versionInfoPopoverBody"></div>
@@ -2706,33 +2501,24 @@
     <div class="modal-content" id="detailModalContent">
       <button class="btn-close" id="btnClose">&times;</button>
 
-      <div class="modal-layout">
-        <div class="modal-left-col">
-          <div class="carousel-container modal-carousel" id="modalCarouselContainer">
-            <div class="carousel-track" id="modalCarouselTrack"></div>
-            <button class="carousel-nav carousel-prev" id="modalPrev">&#10094;</button>
-            <button class="carousel-nav carousel-next" id="modalNext">&#10095;</button>
-            <div class="carousel-dots" id="modalDots"></div>
-          </div>
-
-          <h2 class="modal-title" id="modalTitle"></h2>
-          <div class="modal-source" id="modalSource" style="display: none;"></div>
-          <div class="modal-desc" id="modalDesc"></div>
-          <div class="modal-versions-list" id="modalVersionsList" style="display: none;"></div>
-          <div class="modal-actions" id="modalActionsDefault">
-            <a id="modalLinkBtn" href="#" target="_blank" class="btn btn-primary">🔗 Mở liên kết</a>
-            <button id="btnCopyLink" class="btn btn-copy">📋 Sao chép Link</button>
-          </div>
-          <div class="modal-actions" id="modalActionsPremium" style="display: none;">
-            <button type="button" id="modalAddToOrderBtn" class="btn btn-primary">🛒 Thêm pack vào đơn</button>
-          </div>
+      <div class="modal-body-col">
+        <div class="carousel-container modal-carousel" id="modalCarouselContainer">
+          <div class="carousel-track" id="modalCarouselTrack"></div>
+          <button class="carousel-nav carousel-prev" id="modalPrev">&#10094;</button>
+          <button class="carousel-nav carousel-next" id="modalNext">&#10095;</button>
+          <div class="carousel-dots" id="modalDots"></div>
         </div>
 
-        <div class="modal-tiktok-col" id="modalTiktokCol">
-          <div class="tiktok-embed-frame-wrap" id="modalTiktokWrap"></div>
-          <div class="tiktok-col-footer">
-            <a id="modalTiktokDirectLink" href="#" target="_blank" rel="noopener noreferrer">🎵 Mở bài đăng trên TikTok ↗</a>
-          </div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-source" id="modalSource" style="display: none;"></div>
+        <div class="modal-desc" id="modalDesc"></div>
+        <div class="modal-versions-list" id="modalVersionsList" style="display: none;"></div>
+        <div class="modal-actions" id="modalActionsDefault">
+          <a id="modalLinkBtn" href="#" target="_blank" class="btn btn-primary">🔗 Mở liên kết</a>
+          <button id="btnCopyLink" class="btn btn-copy">📋 Sao chép Link</button>
+        </div>
+        <div class="modal-actions" id="modalActionsPremium" style="display: none;">
+          <button type="button" id="modalAddToOrderBtn" class="btn btn-primary">🛒 Thêm pack vào đơn</button>
         </div>
       </div>
     </div>
