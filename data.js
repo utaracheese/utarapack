@@ -859,7 +859,7 @@ const premiumPackList = [
     images: [
       "assets/yuki/vip.png",
     ],
-    desc: " -Nhận link tải full pack mà không cần vượt\n -Có pack mới tự động cập nhật link mới\n -Chỉ cần mua và tải !!(thời hạn 2 tuần)\n\nĐồng thời bạn có thể đề xuất 1 nhân vật bạn yêu thích để pack được sản xuất ngay!!!",
+    desc: " -Nhận link tải full pack mà không cần vượt\n -Có pack mới tự động cập nhật link mới\n -Nhận rule vip trong discord\n -Chỉ cần mua và tải !!(thời hạn 3 tuần)\n\nĐồng thời bạn có thể đề xuất 1 nhân vật bạn yêu thích để pack được sản xuất ngay!!!",
     linktt: ""
   },
   {
@@ -867,11 +867,11 @@ const premiumPackList = [
     title: "Download All pack share Bedrock",
     key: "",
     code: "BR-ALL",
-    price: 24999,
+    price: 29999,
     images: [
       "assets/yuki/vip.png",
     ],
-    desc: " -Nhận link tải full pack mà không cần vượt\n -Có pack mới tự động cập nhật link mới\n -Chỉ cần mua và tải !!(thời hạn 2 tuần)\n\nĐồng thời bạn có thể đề xuất 1 nhân vật bạn yêu thích để pack được sản xuất ngay!!!",
+    desc: " -Nhận link tải full pack mà không cần vượt\n -Có pack mới tự động cập nhật link mới\n -Nhận rule vip trong discord\n -Chỉ cần mua và tải !!(thời hạn 1 tháng)\n\nĐồng thời bạn có thể đề xuất 1 nhân vật bạn yêu thích để pack được sản xuất ngay!!!",
     linktt: ""
   },
 //  {
