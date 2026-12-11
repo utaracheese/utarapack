@@ -850,6 +850,30 @@ const bedrockPackList = [
 // - price: Giá tiền (số hoặc chuỗi như 30000 hoặc "30.000đ").
 // ========================================================
 const premiumPackList = [
+  {
+    id: "JV",
+    title: "Download All pack share Java",
+    key: "",
+    code: "JV-ALL",
+    price: 29999,
+    images: [
+      "assets/yuki/vip.png",
+    ],
+    desc: " -Nhận link tải full pack mà không cần vượt\n -Có pack mới tự động cập nhật link mới\n -Chỉ cần mua và tải !!(thời hạn 2 tuần)\n\nĐồng thời bạn có thể đề xuất 1 nhân vật bạn yêu thích để pack được sản xuất ngay!!!",
+    linktt: ""
+  },
+  {
+    id: "BR",
+    title: "Download All pack share Bedrock",
+    key: "",
+    code: "BR-ALL",
+    price: 24999,
+    images: [
+      "assets/yuki/vip.png",
+    ],
+    desc: " -Nhận link tải full pack mà không cần vượt\n -Có pack mới tự động cập nhật link mới\n -Chỉ cần mua và tải !!(thời hạn 2 tuần)\n\nĐồng thời bạn có thể đề xuất 1 nhân vật bạn yêu thích để pack được sản xuất ngay!!!",
+    linktt: ""
+  },
 //  {
 //    id: "F1",
 //    title: "FireFly Premium Edition",
