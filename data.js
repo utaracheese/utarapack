@@ -66,6 +66,29 @@ const premiumConfig = {
 // ========================================================
 const javaPackList = [
   {
+    title: "Raiden shogun 210",
+    key: "genshin anime",
+    images: [
+      "assets/raiden210.png",
+    ],
+    desc: "Download pack tại link dưới đây",
+    linktt: "",
+    versions: [
+     {
+       name: "Main",
+       link: "https://link4m.org/71Qepxx",
+       olink: "",
+       info: "-143,8 MB-"
+     },
+     {
+       name: "Lower-version",
+       link: "https://link4m.org/go/IEpEq3",
+       olink: "",
+       info: "-73,8 MB- Bản Nhẹ hơn của pack, tăng hiệu năng - chất lượng không đổi"
+     }
+   ]
+  },
+  {
     title: "Raiden shogun",
     key: "genshin anime",
     images: [
