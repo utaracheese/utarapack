@@ -66,6 +66,17 @@ const premiumConfig = {
 // ========================================================
 const javaPackList = [
   {
+    title: "Yae Miko",
+    key: "genshin",
+    images: [
+      "assets/ymiko.png",
+    ],
+    desc: "Download pack tại link dưới đây",
+    link: "https://link4m.net/d1OLef2r",
+    olink: "",
+    linktt: ""
+  },
+  {
     title: "Raiden shogun 210",
     key: "genshin anime",
     images: [
@@ -576,6 +587,28 @@ const javaPackList = [
 // 2. DANH SÁCH PACK BEDROCK CHÍNH
 // ========================================================
 const bedrockPackList = [
+  {
+    title: "Raiden Shogun 210 - Bedrock",
+    key: "genshin",
+    images: [
+      "assets/raiden210.png",
+    ],
+    desc: "Download pack tại link dưới đây",
+    link: "https://link4m.org/Ufb3TA",
+    olink: "",
+    linktt: ""
+  },
+  {
+    title: "Raiden Shogun Normal - Bedrock",
+    key: "genshin",
+    images: [
+      "assets/raiden.png",
+    ],
+    desc: "Download pack tại link dưới đây",
+    link: "https://link4m.org/bQlQQr",
+    olink: "",
+    linktt: ""
+  },
   {
     title: "Nakano Nino 210",
     key: "5 waifu anime",
