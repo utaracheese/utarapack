@@ -588,6 +588,29 @@ const javaPackList = [
 // ========================================================
 const bedrockPackList = [
   {
+    title: "Yae Miko Bedrock",
+    key: "genshin anime",
+    images: [
+      "assets/ymikob.png",
+    ],
+    desc: "Download pack tại link dưới đây",
+    linktt: "",
+    versions: [
+     {
+       name: "Main",
+       link: "https://link4m.org/5ITQiY2W",
+       olink: "",
+       info: "Bản gộp toàn bộ vào 1 pack sẽ làm pack trở nên rất nặng và khó tối ưu phần bạn muốn"
+     },
+     {
+       name: "Tách rời",
+       link: "https://link4m.org/4W3AKII",
+       olink: "",
+       info: "Tách ra làm 2 pack riêng biệt có thể lựa chọn phần bạn muốn để cài vào"
+     }
+   ]
+  },
+  {
     title: "Raiden Shogun 210 - Bedrock",
     key: "genshin",
     images: [
